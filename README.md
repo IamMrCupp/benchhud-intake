@@ -115,8 +115,9 @@ Every [release](https://github.com/IamMrCupp/benchhud-intake/releases) has its i
 attached: the Linux service `.deb` (amd64 and arm64), the Windows tray-app MSI
 and the macOS tray app. They're built by the same CI jobs every PR runs, at the
 release tag, including the install checks. The macOS app is a `.dmg` for Apple
-silicon, signed with a Developer ID and notarized, so it opens without a
-Gatekeeper warning.
+silicon, signed with a Developer ID and notarized, with the ticket stapled to
+both the image and the app inside it, so it opens without a Gatekeeper warning
+even on a Mac that's offline the first time it's launched.
 
 ```bash
 gh release download --repo IamMrCupp/benchhud-intake --pattern '*_amd64.deb'
