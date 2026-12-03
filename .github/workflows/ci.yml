@@ -210,9 +210,13 @@ jobs:
             --key "$key" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER" >/dev/null
           rm -f "$key"
 
+      # Not `briefcase package -p dmg`: that staples the ticket to the disk
+      # image only, and the app copied out of it into Applications has none
+      # (#140). The script notarizes and staples the app first, then builds,
+      # notarizes and staples the image around it.
       - name: Package, sign and notarize the .dmg
         if: env.SIGN == 'true'
-        run: briefcase package macOS app -p dmg --identity "$IDENTITY" --no-input
+        run: python packaging/macos/package_dmg.py "$IDENTITY"
 
       # What a stranger's Mac will decide.
       - name: Gatekeeper accepts the .dmg
@@ -228,6 +232,15 @@ jobs:
           codesign --verify --deep --strict "$mount/benchhud intake.app"
           spctl -a -vv -t exec "$mount/benchhud intake.app" 2>&1 | tee "$RUNNER_TEMP/spctl-app.txt"
           grep -q "source=Notarized Developer ID" "$RUNNER_TEMP/spctl-app.txt"
+          # The app carries its own ticket (#140), so a Mac that's offline at
+          # first launch can still check it. spctl above can't tell: it asks
+          # Apple when there's no ticket, and the runner is online.
+          xcrun stapler validate "$mount/benchhud intake.app"
+          # And it's still stapled once copied out, the way it lands in Applications.
+          copy=$(mktemp -d)
+          ditto "$mount/benchhud intake.app" "$copy/benchhud intake.app"
+          xcrun stapler validate "$copy/benchhud intake.app"
+          codesign --verify --deep --strict "$copy/benchhud intake.app"
           hdiutil detach "$mount" >/dev/null
 
       - name: Forget the certificate
