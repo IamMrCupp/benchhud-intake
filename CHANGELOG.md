@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.3](https://github.com/IamMrCupp/benchhud-intake/compare/v0.10.2...v0.10.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* **macos:** staple the notarization ticket to the app inside the .dmg ([a6628de](https://github.com/IamMrCupp/benchhud-intake/commit/a6628def8c6efb78d2693a2ba7fb9f1551f27cab))
+* **macos:** staple the notarization ticket to the app inside the .dmg ([77f5d7f](https://github.com/IamMrCupp/benchhud-intake/commit/77f5d7fb9533ce8b6851afdde7be29c9e0441af4))
+
 ## [0.10.2](https://github.com/IamMrCupp/benchhud-intake/compare/v0.10.1...v0.10.2) (2026-11-24)
 
 
