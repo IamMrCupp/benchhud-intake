@@ -180,8 +180,8 @@ To build the app yourself: `uvx briefcase create macOS app && uvx briefcase buil
 ## On a Linux box, as a service
 
 For a headless bench machine or a Pi: a `.deb` that runs intake under systemd.
-CI builds it for `amd64` and `arm64` on every PR (`benchhud-intake-deb-amd64`,
-`benchhud-intake-deb-arm64`), for Ubuntu 26.04.
+It's built for Ubuntu 26.04, on `amd64` and `arm64`. Every PR builds the `amd64` one
+(`benchhud-intake-deb-amd64`); `arm64` is for releases and `full-ci` PRs.
 
 ```bash
 sudo apt install ./benchhud-intake_<version>_amd64.deb
