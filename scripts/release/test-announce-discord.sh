@@ -38,7 +38,9 @@ chmod +x "$work/bin/"*
 
 # release <draft> <prerelease> <notes>
 release() {
-  jq -n --argjson draft "$1" --argjson pre "$2" --arg body "$3" \
+  # The notes go through a file: the biggest test is too long for an argument.
+  printf '%s' "$3" > "$work/notes.md"
+  jq -n --argjson draft "$1" --argjson pre "$2" --rawfile body "$work/notes.md" \
     '{body: $body, url: "https://example.test/v1.2.3", isDraft: $draft, isPrerelease: $pre}' > "$work/release.json"
 }
 
@@ -189,6 +191,15 @@ for flag in "" --features-only; do
     fail "long notes $flag: lost the link"
 done
 echo "ok: very long notes -> cut, link kept"
+
+# Far more than a pipe holds: the cut has to read to the end, or the steps
+# before it die writing to a closed pipe and pipefail fails the job.
+release false false "$(echo '### Features'; for i in $(seq 20000); do echo "* a change with a long enough line to fill the pipe, number $i"; done)"
+run "$hook" 200 post v1.2.3 --features-only
+[ "$rc" -eq 0 ] || fail "huge notes: exited $rc: $log"
+jq -e '.embeds[0].description | endswith("…\n\n[Download it](https://example.test/v1.2.3)")' "$work/sent.json" > /dev/null ||
+  fail "huge notes: lost the link"
+echo "ok: notes bigger than a pipe -> cut, no broken pipe"
 
 for kind in "true false" "false true"; do
   # shellcheck disable=SC2086 # two words on purpose

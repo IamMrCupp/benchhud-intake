@@ -97,13 +97,14 @@ if [ "$features_only" = true ]; then
 fi
 
 # release-please's notes, made to read well in Discord: no version heading (the
-# title has it), no scopes, and cut between lines if it's long.
+# title has it), no scopes, and cut between lines if it's long. The cut reads
+# to the end: stopping early breaks the pipe, and pipefail fails the job.
 sed -E \
   -e '/^## /d' \
   -e 's/^### (.*)$/**\1**/' \
   -e 's/^\* (\*\*[^*]+:\*\* )?/• /' "$work/body" |
   awk 'NF { if (/^\*\*/ && n) print ""; print; n++ }' |
-  awk '{ size += length($0) + 1; if (size > 1500) { print "…"; exit } print }' > "$work/notes"
+  awk '{ size += length($0) + 1; if (size > 1500) { if (!cut) print "…"; cut = 1; next } print }' > "$work/notes"
 case "$more" in
   0) ;;
   1) printf '\nPlus one fix or other change.\n' >> "$work/notes" ;;
