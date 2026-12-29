@@ -132,6 +132,14 @@ macOS and Windows runners bill at 10× and 2×. The macOS, Windows and arm64 bui
 run for every release, by hand, or on a PR labelled `full-ci` (use it on a PR
 that touches packaging). Docs-only changes skip CI.
 
+Once the image and installers are out, the release's last job posts its notes
+and link to the Discord `#releases` channel. That's the release notes and
+nothing else — no pings, and nothing from intake's data. It needs the
+`DISCORD_RELEASES_WEBHOOK` repo secret; without it the job passes quietly, which
+is where forks land. A manual run of `release-please.yml` checks the webhook and
+posts nothing. If the job fails the release still stands: look in the channel
+first, since a timeout can hide a post that worked, then **Re-run failed jobs**.
+
 ## The menu-bar app
 
 On a Mac or Windows PC, the easiest way to run intake is the app: it lives in the

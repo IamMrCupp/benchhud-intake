@@ -76,6 +76,10 @@ jobs:
       - name: Pytest
         run: uv run pytest
 
+      # Announces real releases only, pings nobody, never prints the webhook.
+      - name: Discord announcement
+        run: scripts/release/test-announce-discord.sh
+
   # The Kubernetes base must keep rendering, and keep the two settings that
   # protect the SQLite store.
   kustomize:
