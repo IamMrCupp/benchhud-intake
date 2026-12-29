@@ -69,17 +69,18 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    env:
-      DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
     steps:
       - uses: actions/checkout@v5
       - name: Announce the release
         if: github.event_name == 'push'
         env:
+          DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.release-please.outputs.tag_name }}
         run: scripts/release/announce-discord.sh post "$TAG"
       - name: Check the webhook without posting (manual run)
         if: github.event_name == 'workflow_dispatch'
+        env:
+          DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
         run: scripts/release/announce-discord.sh check

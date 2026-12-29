@@ -172,6 +172,53 @@ got="$(description)"
 [ "$got" = "$want" ] || fail "repeated lines: wrong text: $got"
 echo "ok: a change listed twice with two commits -> shown and counted once"
 
+# release-please lists a breaking change first with no commit link, then again
+# under its type with one.
+release false false '## [2.0.0](https://example.test/compare) (2026-01-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** update octokit to v20 ([#9](https://example.test/9))
+
+### Features
+
+* **deps:** update octokit to v20 ([#9](https://example.test/9)) ([9f3b669](https://example.test/c/9f3b669))
+* **ui:** a new panel ([3bd01ce](https://example.test/c/3bd01ce))
+
+### Bug Fixes
+
+* stop guessing ([0a1b2c3](https://example.test/c/0a1b2c3))'
+run "$hook" 200 post v2.0.0 --features-only
+[ "$rc" -eq 0 ] || fail "breaking: exited $rc: $log"
+want='**⚠ BREAKING CHANGES**
+• update octokit to v20 ([#9](https://example.test/9))
+
+**Features**
+• a new panel
+
+Plus one fix or other change.
+
+[Download it](https://example.test/v1.2.3)'
+got="$(description)"
+[ "$got" = "$want" ] || fail "breaking: wrong text: $got"
+release false false '### ⚠ BREAKING CHANGES
+
+* stop guessing
+
+### Bug Fixes
+
+* stop guessing ([0a1b2c3](https://example.test/c/0a1b2c3))'
+run "$hook" 200 post v2.0.0 --features-only
+[ "$rc" -eq 0 ] || fail "breaking fix: exited $rc: $log"
+want='**⚠ BREAKING CHANGES**
+• stop guessing
+
+[Download it](https://example.test/v1.2.3)'
+got="$(description)"
+[ "$got" = "$want" ] || fail "breaking fix: wrong text: $got"
+echo "ok: a breaking change -> shown once, under BREAKING CHANGES, even with no feature"
+
 release false false "$fixes_only"
 run "$hook" 200 post v1.2.4 --features-only
 [ "$rc" -eq 0 ] || fail "fixes only: exited $rc: $log"

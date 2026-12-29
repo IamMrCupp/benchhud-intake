@@ -6,9 +6,9 @@
 #   scripts/release/announce-discord.sh post v1.2.3 --features-only
 #   scripts/release/announce-discord.sh check
 #
-# --features-only announces only a release whose notes have a Features section,
-# and shows just that section. intake announces every release and doesn't use it;
-# benchhud does, since it cuts a release for every fix.
+# --features-only announces only a release whose notes have a Features or a
+# breaking-changes section, and shows just those: benchhud cuts a release for
+# every fix. intake announces every release and doesn't use it.
 #
 # DISCORD_RELEASES_WEBHOOK is the webhook's address. Unset means there's
 # nothing to announce to (forks), and that's not an error. The address is a
@@ -80,19 +80,23 @@ if [ "$(jq '.isDraft or .isPrerelease' "$work/release.json")" = true ]; then
 fi
 
 # No commit links, and each change once: a merge commit that repeats its PR's
-# subject puts the same line in the notes twice, with two commit links.
+# subject puts the same line in the notes twice, with two commit links, and a
+# breaking change is listed under BREAKING CHANGES and again under its type.
+# The first one stays, and a heading left with nothing under it goes.
 jq -r .body "$work/release.json" | tr -d '\r' |
   sed -E 's/ \(\[[0-9a-f]{7,40}\]\([^)]*\)\)//g' |
-  awk '!/^\* / || !seen[$0]++' > "$work/body"
+  awk '!/^\* / || !seen[$0]++' |
+  awk '/^#/ { head = $0; next } head != "" && /^\* / { print head; head = "" } head == ""' > "$work/body"
 more=0
 if [ "$features_only" = true ]; then
-  if ! grep -qx '### Features' "$work/body"; then
-    echo "::notice::$tag has no new features, so it isn't announced."
+  shown='^### (Features|⚠ BREAKING CHANGES)$'
+  if ! grep -qE "$shown" "$work/body"; then
+    echo "::notice::$tag has no new features or breaking changes, so it isn't announced."
     exit 0
   fi
-  # Everything outside the Features section is counted, not shown.
-  more="$(awk '/^##/ { other = ($0 != "### Features") } other && /^\* /' "$work/body" | wc -l | tr -d ' ')"
-  awk '/^##/ { keep = ($0 == "### Features") } keep' "$work/body" > "$work/kept"
+  # Everything else is counted, not shown.
+  more="$(awk -v shown="$shown" '/^#/ { other = ($0 !~ shown) } other && /^\* /' "$work/body" | wc -l | tr -d ' ')"
+  awk -v shown="$shown" '/^#/ { keep = ($0 ~ shown) } keep' "$work/body" > "$work/kept"
   mv "$work/kept" "$work/body"
 fi
 
