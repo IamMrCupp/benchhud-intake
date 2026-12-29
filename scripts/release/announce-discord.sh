@@ -79,7 +79,11 @@ if [ "$(jq '.isDraft or .isPrerelease' "$work/release.json")" = true ]; then
   exit 0
 fi
 
-jq -r .body "$work/release.json" | tr -d '\r' > "$work/body"
+# No commit links, and each change once: a merge commit that repeats its PR's
+# subject puts the same line in the notes twice, with two commit links.
+jq -r .body "$work/release.json" | tr -d '\r' |
+  sed -E 's/ \(\[[0-9a-f]{7,40}\]\([^)]*\)\)//g' |
+  awk '!/^\* / || !seen[$0]++' > "$work/body"
 more=0
 if [ "$features_only" = true ]; then
   if ! grep -qx '### Features' "$work/body"; then
@@ -93,12 +97,11 @@ if [ "$features_only" = true ]; then
 fi
 
 # release-please's notes, made to read well in Discord: no version heading (the
-# title has it), no scopes or commit links, and cut between lines if it's long.
+# title has it), no scopes, and cut between lines if it's long.
 sed -E \
   -e '/^## /d' \
   -e 's/^### (.*)$/**\1**/' \
-  -e 's/^\* (\*\*[^*]+:\*\* )?/• /' \
-  -e 's/ \(\[[0-9a-f]{7,40}\]\([^)]*\)\)//g' "$work/body" |
+  -e 's/^\* (\*\*[^*]+:\*\* )?/• /' "$work/body" |
   awk 'NF { if (/^\*\*/ && n) print ""; print; n++ }' |
   awk '{ size += length($0) + 1; if (size > 1500) { print "…"; exit } print }' > "$work/notes"
 case "$more" in

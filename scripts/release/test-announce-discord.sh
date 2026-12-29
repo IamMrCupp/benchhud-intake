@@ -149,6 +149,27 @@ run "$hook" 200 post v1.2.3 --features-only
 ! grep -q Plus <<<"$(description)" || fail "features only, nothing more: $(description)"
 echo "ok: --features-only -> counts one change, or none, in plain words"
 
+release false false '### Features
+
+* **ui:** one thing ([3bd01ce](https://example.test/c/3bd01ce))
+* **ui:** one thing ([a34ed3a](https://example.test/c/a34ed3a))
+
+### Bug Fixes
+
+* another ([0a1b2c3](https://example.test/c/0a1b2c3))
+* another ([77f5d7f](https://example.test/c/77f5d7f))'
+run "$hook" 200 post v1.2.3 --features-only
+[ "$rc" -eq 0 ] || fail "repeated lines: exited $rc: $log"
+want='**Features**
+• one thing
+
+Plus one fix or other change.
+
+[Download it](https://example.test/v1.2.3)'
+got="$(description)"
+[ "$got" = "$want" ] || fail "repeated lines: wrong text: $got"
+echo "ok: a change listed twice with two commits -> shown and counted once"
+
 release false false "$fixes_only"
 run "$hook" 200 post v1.2.4 --features-only
 [ "$rc" -eq 0 ] || fail "fixes only: exited $rc: $log"
