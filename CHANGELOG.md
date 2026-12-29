@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.4](https://github.com/IamMrCupp/benchhud-intake/compare/v0.10.3...v0.10.4) (2026-12-29)
+
+
+### Documentation
+
+* the image is public, and arm64 only builds for releases ([2c38142](https://github.com/IamMrCupp/benchhud-intake/commit/2c381426887d98112b61f65ec591ba359860e012))
+* the image is public, and arm64 only builds for releases ([a34ed3a](https://github.com/IamMrCupp/benchhud-intake/commit/a34ed3a4fa1ce88e47f7573ed44ce12a35788940))
+
 ## [0.10.3](https://github.com/IamMrCupp/benchhud-intake/compare/v0.10.2...v0.10.3) (2026-12-03)
 
 
