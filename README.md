@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logos/icon.svg" alt="Bench HUD Intake" width="128">
+</p>
+
 # benchhud-intake
 
 Self-hosted intake for a board-repair bench — a tablet-friendly web form for
