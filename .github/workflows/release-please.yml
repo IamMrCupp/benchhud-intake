@@ -8,6 +8,9 @@ name: release-please
 on:
   push:
     branches: [main]
+  # A manual run only checks the Discord webhook (the announce job). It doesn't
+  # touch release PRs or cut a release.
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -15,6 +18,7 @@ permissions:
 
 jobs:
   release-please:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
@@ -53,3 +57,30 @@ jobs:
       tag: ${{ needs.release-please.outputs.tag_name }}
     # Passed on to the build, which signs the macOS app.
     secrets: inherit
+
+  # Last, so the link never leads to a release with no image or installers. Its
+  # own job, so a problem at Discord can't touch the release, and "Re-run failed
+  # jobs" announces it without building anything again. Release notes only:
+  # nothing from intake's data goes anywhere near Discord.
+  announce:
+    name: Announce on Discord
+    needs: [release-please, image, assets]
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (needs.image.result == 'success' && needs.assets.result == 'success')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - name: Announce the release
+        if: github.event_name == 'push'
+        env:
+          DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: scripts/release/announce-discord.sh post "$TAG"
+      - name: Check the webhook without posting (manual run)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
+        run: scripts/release/announce-discord.sh check
